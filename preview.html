@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Lime Wiki</title>
+<style>
+  body { font-family: Arial,sans-serif; margin:0; background:#f7f9f9; color:#333; }
+  header { background:#a3d977; padding:20px; text-align:center; font-size:2em; color:#fff; }
+  .container { display:flex; min-height:90vh; }
+  nav { width:250px; background:#e0f0d9; padding:20px; box-shadow:2px 0 5px rgba(0,0,0,0.05); }
+  nav h2 { margin-top:0; font-size:1.2em; }
+  nav input { width:100%; padding:8px; margin-bottom:15px; border-radius:4px; border:1px solid #ccc; }
+  nav ul { list-style:none; padding:0; }
+  nav li { margin:10px 0; }
+  nav a { text-decoration:none; color:#333; font-weight:bold; cursor:pointer; }
+  nav a:hover { color:#1b5e20; }
+  main { flex:1; padding:30px; background:#fff; }
+  main h1 { color:#4caf50; }
+  main p { line-height:1.6; }
+  footer { text-align:center; padding:15px; background:#a3d977; color:white; font-size:0.9em; }
+  button { padding:10px 15px; margin-top:15px; background:#4caf50; border:none; color:white; cursor:pointer; border-radius:4px; }
+  button:hover { background:#388e3c; }
+  @media (max-width:768px) { .container { flex-direction:column; } nav { width:100%; } }
+</style>
+</head>
+<body>
+
+<header>Lime Wiki</header>
+
+<div class="container">
+  <nav>
+    <h2>Pages</h2>
+    <input type="text" id="search-bar" placeholder="Search pages..." oninput="filterPages()">
+    <ul id="page-list"></ul>
+    <button onclick="createPage()">Add New Page</button>
+  </nav>
+
+  <main id="main-content">
+    <h1>Welcome to Lime Wiki</h1>
+    <p>This is your online wiki. Add pages, edit them, or search through them!</p>
+  </main>
+</div>
+
+<footer>&copy; 2026 Lime Wiki</footer>
+
+<script>
+let pages = JSON.parse(localStorage.getItem('limeWikiPages')) || {
+  "Home":"<p>Welcome to Lime Wiki. Start creating your pages!</p>",
+  "About Lime":"<p>Limes are green citrus fruits with a tart taste.</p>"
+};
+
+const pageList = document.getElementById('page-list');
+const mainContent = document.getElementById('main-content');
+const searchBar = document.getElementById('search-bar');
+
+function renderPageList(filter=""){
+  pageList.innerHTML='';
+  for(let title in pages){
+    if(!title.toLowerCase().includes(filter.toLowerCase())) continue;
+    const li=document.createElement('li');
+    const a=document.createElement('a');
+    a.textContent=title;
+    a.onclick=()=>showPage(title);
+    li.appendChild(a);
+    pageList.appendChild(li);
+  }
+}
+
+function showPage(title){
+  mainContent.innerHTML=`
+    <h1>${title}</h1>
+    <div>${pages[title]}</div>
+    <button onclick="editPage('${title}')">Edit Page</button>
+  `;
+}
+
+function createPage(){
+  const title=prompt("Enter page title:");
+  if(!title)return alert("Title cannot be empty!");
+  if(pages[title])return alert("Page already exists!");
+  const content=prompt("Enter page content (HTML allowed):","<p>New page content here...</p>");
+  pages[title]=content||"<p>New page content here...</p>";
+  localStorage.setItem('limeWikiPages',JSON.stringify(pages));
+  renderPageList(searchBar.value);
+  showPage(title);
+}
+
+function editPage(title){
+  const content=prompt("Edit page content (HTML allowed):",pages[title]);
+  if(content!==null){
+    pages[title]=content;
+    localStorage.setItem('limeWikiPages',JSON.stringify(pages));
+    showPage(title);
+  }
+}
+
+function filterPages(){
+  renderPageList(searchBar.value);
+}
+
+renderPageList();
+showPage("Home");
+</script>
+
+</body>
+</html>
